@@ -30,6 +30,8 @@ def mae(y_true: Iterable[float], y_pred: Iterable[float]) -> float:
 def rating_metrics(y_true: Iterable[float], y_pred: Iterable[float]) -> dict[str, float]:
     true = np.asarray(list(y_true), dtype=float)
     pred = np.asarray(list(y_pred), dtype=float)
+    if not np.isfinite(true).all() or not np.isfinite(pred).all():
+        raise ValueError("ratings must contain only finite values")
     return {
         "rmse": rmse(true, pred),
         "mae": mae(true, pred),

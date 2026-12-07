@@ -49,6 +49,11 @@ def test_rating_metrics_reject_shape_mismatch() -> None:
         rmse([1, 2], [1])
 
 
+def test_rating_metrics_reject_non_finite_predictions() -> None:
+    with pytest.raises(ValueError, match="finite"):
+        rating_metrics([4.0, 5.0], [4.0, float("nan")])
+
+
 def test_rating_calibration_exposes_directional_bin_bias() -> None:
     report = rating_calibration(
         [1.0, 2.0, 4.0, 5.0],
