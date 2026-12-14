@@ -51,6 +51,8 @@ def rating_calibration(
         raise ValueError("y_true and y_pred must have the same shape")
     if true.size == 0:
         raise ValueError("cannot calibrate an empty input")
+    if not np.isfinite(true).all() or not np.isfinite(pred).all():
+        raise ValueError("ratings must contain only finite values")
     if bins < 1:
         raise ValueError("bins must be positive")
     low, high = rating_range

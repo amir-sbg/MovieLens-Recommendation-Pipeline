@@ -66,6 +66,11 @@ def test_rating_calibration_exposes_directional_bin_bias() -> None:
     assert report["bins"][0]["mean_rating"] == pytest.approx(1.5)
 
 
+def test_rating_calibration_rejects_non_finite_predictions() -> None:
+    with pytest.raises(ValueError, match="finite"):
+        rating_calibration([4.0, 5.0], [4.0, float("inf")])
+
+
 def test_top_k_ranking_metrics() -> None:
     recommended = [9, 3, 2, 8]
     relevant = {2, 3}
