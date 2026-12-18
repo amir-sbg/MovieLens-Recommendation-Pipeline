@@ -26,6 +26,7 @@ from recsys_lab.metrics import (
     recall_at_k,
     rating_metrics,
     rating_calibration,
+    rating_calibration_fit,
     rmse,
     user_utility_distribution,
 )
@@ -80,6 +81,14 @@ def test_rating_calibration_exposes_directional_bin_bias() -> None:
 def test_rating_calibration_rejects_non_finite_predictions() -> None:
     with pytest.raises(ValueError, match="finite"):
         rating_calibration([4.0, 5.0], [4.0, float("inf")])
+
+
+def test_rating_calibration_fit_reports_slope_and_intercept() -> None:
+    report = rating_calibration_fit([1.0, 3.0, 5.0], [1.0, 2.0, 3.0])
+
+    assert report["slope"] == pytest.approx(2.0)
+    assert report["intercept"] == pytest.approx(-1.0)
+    assert report["r_squared"] == pytest.approx(1.0)
 
 
 def test_top_k_ranking_metrics() -> None:

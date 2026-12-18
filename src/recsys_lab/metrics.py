@@ -112,6 +112,37 @@ def rating_calibration(
     return {"calibration_mae": float(weighted_gap), "bins": rows}
 
 
+def rating_calibration_fit(
+    y_true: Iterable[float],
+    y_pred: Iterable[float],
+) -> dict[str, float]:
+    """Fit observed ratings on predictions to expose calibration slope and bias."""
+
+    true = np.asarray(list(y_true), dtype=float)
+    pred = np.asarray(list(y_pred), dtype=float)
+    if true.shape != pred.shape:
+        raise ValueError("y_true and y_pred must have the same shape")
+    if true.size < 2:
+        raise ValueError("calibration fit requires at least two observations")
+    if not np.isfinite(true).all() or not np.isfinite(pred).all():
+        raise ValueError("ratings must contain only finite values")
+    centered = pred - pred.mean()
+    variance = float(np.dot(centered, centered))
+    if variance <= 1e-12:
+        raise ValueError("predictions must contain at least two distinct values")
+    slope = float(np.dot(centered, true - true.mean()) / variance)
+    intercept = float(true.mean() - slope * pred.mean())
+    fitted = intercept + slope * pred
+    residual = true - fitted
+    total = float(np.dot(true - true.mean(), true - true.mean()))
+    r_squared = 1.0 - float(np.dot(residual, residual)) / total if total > 1e-12 else 0.0
+    return {
+        "slope": slope,
+        "intercept": intercept,
+        "r_squared": r_squared,
+    }
+
+
 def _top_k(items: list[int], k: int) -> list[int]:
     if k < 1:
         raise ValueError("k must be positive")
