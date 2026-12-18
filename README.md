@@ -32,7 +32,7 @@ ratings
 - Ranking breakdowns for short-, medium-, and long-history users
 - Catalog diagnostics: coverage, effective catalog size, personalization, novelty, popularity bias, exposure concentration, head/tail recall, and MMR diversity reranking
 - User-level diagnostics: lower-decile recall/NDCG, median recall, and the share of users receiving no relevant result
-- Rating metrics: RMSE, MAE, directional bias, and calibration by predicted-rating bin
+- Rating metrics: RMSE, MAE, directional bias, tail-error profiling, and calibration by predicted-rating bin and fitted slope
 - CLI runner, reproducible config, saved reports, and unit tests
 
 ## Quick start
@@ -86,6 +86,8 @@ Each run writes:
 - `reports/bpr_history.csv` — pairwise BPR optimization curve
 - `reports/run_summary.json` — config, data shape, metrics, and artifact paths
 - `reports/experiment_report.md` — short readable experiment summary
+
+Model rows also include calibration-fit slope, intercept, and $R^2$, alongside p90 and maximum absolute rating errors. These diagnostics make systematic overconfidence, underconfidence, and difficult tail cases visible instead of hiding them behind a single RMSE value.
 - `artifacts/matrix_factorization.npz` — learned matrix-factorization parameters
 - `artifacts/bpr_matrix_factorization.npz` — learned BPR user/item factors
 
