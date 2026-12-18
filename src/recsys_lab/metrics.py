@@ -39,6 +39,30 @@ def rating_metrics(y_true: Iterable[float], y_pred: Iterable[float]) -> dict[str
     }
 
 
+def rating_error_profile(
+    y_true: Iterable[float],
+    y_pred: Iterable[float],
+) -> dict[str, float]:
+    """Summarize typical and worst-case rating errors for model debugging."""
+
+    true = np.asarray(list(y_true), dtype=float)
+    pred = np.asarray(list(y_pred), dtype=float)
+    if true.shape != pred.shape:
+        raise ValueError("y_true and y_pred must have the same shape")
+    if true.size == 0:
+        raise ValueError("cannot profile an empty input")
+    if not np.isfinite(true).all() or not np.isfinite(pred).all():
+        raise ValueError("ratings must contain only finite values")
+    absolute_error = np.abs(pred - true)
+    return {
+        "mae": float(absolute_error.mean()),
+        "p90_absolute_error": float(np.quantile(absolute_error, 0.90)),
+        "maximum_absolute_error": float(absolute_error.max()),
+        "underprediction_rate": float(np.mean(pred < true)),
+        "overprediction_rate": float(np.mean(pred > true)),
+    }
+
+
 def rating_calibration(
     y_true: Iterable[float],
     y_pred: Iterable[float],

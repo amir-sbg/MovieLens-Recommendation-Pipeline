@@ -18,6 +18,7 @@ from recsys_lab.metrics import (
     precision_at_k,
     ranking_metrics,
     ranking_metrics_by_activity,
+    rating_error_profile,
     recall_by_popularity_segment,
     recommendation_stability,
     recommendation_popularity_bias,
@@ -52,6 +53,16 @@ def test_rating_metrics_reject_shape_mismatch() -> None:
 def test_rating_metrics_reject_non_finite_predictions() -> None:
     with pytest.raises(ValueError, match="finite"):
         rating_metrics([4.0, 5.0], [4.0, float("nan")])
+
+
+def test_rating_error_profile_exposes_tail_and_directional_errors() -> None:
+    report = rating_error_profile([1.0, 3.0, 5.0, 5.0], [2.0, 2.0, 4.0, 5.0])
+
+    assert report["mae"] == pytest.approx(0.75)
+    assert report["p90_absolute_error"] == pytest.approx(1.0)
+    assert report["maximum_absolute_error"] == pytest.approx(1.0)
+    assert report["underprediction_rate"] == pytest.approx(0.5)
+    assert report["overprediction_rate"] == pytest.approx(0.25)
 
 
 def test_rating_calibration_exposes_directional_bin_bias() -> None:
