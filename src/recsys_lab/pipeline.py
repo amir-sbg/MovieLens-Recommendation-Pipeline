@@ -29,6 +29,7 @@ from recsys_lab.metrics import (
     ranking_metrics,
     ranking_metrics_by_activity,
     recall_by_popularity_segment,
+    rating_calibration_fit,
     rating_metrics,
     user_utility_distribution,
 )
@@ -87,7 +88,15 @@ def _predict_frame(model: object, frame: pd.DataFrame) -> dict[str, float]:
         frame["user_idx"].to_numpy(dtype=int),
         frame["item_idx"].to_numpy(dtype=int),
     )
-    return rating_metrics(frame["rating"].to_numpy(dtype=float), predictions)
+    true = frame["rating"].to_numpy(dtype=float)
+    report = rating_metrics(true, predictions)
+    report.update(
+        {
+            f"calibration_{key}": value
+            for key, value in rating_calibration_fit(true, predictions).items()
+        }
+    )
+    return report
 
 
 def _recommend_for_users(
